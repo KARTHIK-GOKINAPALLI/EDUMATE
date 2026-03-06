@@ -47,20 +47,21 @@ export function NexusLayout({ children }: { children: React.ReactNode }) {
   } = useNexus();
 
   return (
-    <div className="relative min-h-screen flex text-foreground overflow-hidden">
+    <div className="relative min-h-screen flex text-foreground overflow-hidden" style={{ perspective: '2000px' }}>
       <Background3D />
       
-      {/* Sidebar - Scrubbable */}
+      {/* Sidebar - Floating 3D Sidebar */}
       <AnimatePresence>
         {!isDistractionScrubbing && (
           <motion.aside
-            initial={{ x: -260 }}
-            animate={{ x: 0 }}
-            exit={{ x: -260 }}
+            initial={{ x: -260, rotateY: -20 }}
+            animate={{ x: 0, rotateY: 0 }}
+            exit={{ x: -260, rotateY: -20 }}
             transition={{ type: 'spring', damping: 20 }}
-            className="w-64 glass-morphism border-r border-white/5 flex flex-col z-20"
+            className="w-64 glass-morphism border-r border-white/5 flex flex-col z-20 m-4 rounded-3xl shadow-2xl"
+            style={{ transformStyle: 'preserve-3d' }}
           >
-            <div className="p-6">
+            <div className="p-6" style={{ transform: 'translateZ(30px)' }}>
               <Link href="/" className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center shadow-[0_0_20px_rgba(82,203,237,0.4)]">
                   <BrainCircuit className="text-background w-6 h-6" />
@@ -69,7 +70,7 @@ export function NexusLayout({ children }: { children: React.ReactNode }) {
               </Link>
             </div>
 
-            <nav className="flex-1 px-4 space-y-1 py-4">
+            <nav className="flex-1 px-4 space-y-1 py-4" style={{ transform: 'translateZ(20px)' }}>
               {NAV_ITEMS.map((item) => {
                 const isActive = pathname === item.href;
                 return (
@@ -77,20 +78,26 @@ export function NexusLayout({ children }: { children: React.ReactNode }) {
                     key={item.href}
                     href={item.href}
                     className={cn(
-                      "flex items-center gap-3 px-4 py-3 rounded-lg transition-all group",
+                      "flex items-center gap-3 px-4 py-3 rounded-lg transition-all group relative",
                       isActive 
-                        ? "bg-primary/20 text-primary border border-primary/20 shadow-[0_0_15px_rgba(82,203,237,0.1)]" 
+                        ? "bg-primary/20 text-primary border border-primary/20 shadow-[0_5px_15px_rgba(82,203,237,0.2)] translate-z-[10px]" 
                         : "text-muted-foreground hover:bg-white/5 hover:text-white"
                     )}
                   >
                     <item.icon className={cn("w-5 h-5", isActive ? "text-primary" : "text-muted-foreground group-hover:text-white")} />
                     <span className="font-medium">{item.label}</span>
+                    {isActive && (
+                      <motion.div 
+                        layoutId="active-pill" 
+                        className="absolute inset-0 bg-primary/5 rounded-lg -z-10" 
+                      />
+                    )}
                   </Link>
                 );
               })}
             </nav>
 
-            <div className="p-4 mt-auto">
+            <div className="p-4 mt-auto" style={{ transform: 'translateZ(40px)' }}>
               <div className="glass-morphism rounded-xl p-4 border-primary/20 flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Trophy className="text-secondary w-5 h-5" />
@@ -126,12 +133,12 @@ export function NexusLayout({ children }: { children: React.ReactNode }) {
           </Button>
         </header>
 
-        <div className="flex-1 p-8 pt-0">
+        <div className="flex-1 p-8 pt-0" style={{ transformStyle: 'preserve-3d' }}>
           <motion.div
             key={pathname}
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4 }}
+            initial={{ opacity: 0, translateZ: -100 }}
+            animate={{ opacity: 1, translateZ: 0 }}
+            transition={{ duration: 0.5, type: 'spring' }}
           >
             {children}
           </motion.div>

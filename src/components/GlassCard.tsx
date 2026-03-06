@@ -17,14 +17,10 @@ export function GlassCard({ children, className, depth = 80, ...props }: GlassCa
   const mouseXSpring = useSpring(x, { stiffness: 150, damping: 20 });
   const mouseYSpring = useSpring(y, { stiffness: 150, damping: 20 });
 
-  // Increased tilt for "Everything is 3D" feel
+  // High perspective tilt
   const rotateX = useTransform(mouseYSpring, [-0.5, 0.5], ["20deg", "-20deg"]);
   const rotateY = useTransform(mouseXSpring, [-0.5, 0.5], ["-20deg", "20deg"]);
   
-  // Dynamic shadow that moves opposite to tilt
-  const shadowX = useTransform(mouseXSpring, [-0.5, 0.5], ["20px", "-20px"]);
-  const shadowY = useTransform(mouseYSpring, [-0.5, 0.5], ["20px", "-20px"]);
-
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
     const width = rect.width;
@@ -59,17 +55,26 @@ export function GlassCard({ children, className, depth = 80, ...props }: GlassCa
       )}
       {...props}
     >
+      {/* Dynamic Glow that follows mouse */}
+      <motion.div 
+        style={{
+          transform: 'translateZ(-1px)',
+          background: useTransform(
+            [mouseXSpring, mouseYSpring],
+            ([mx, my]) => `radial-gradient(circle at ${mx * 100 + 50}% ${my * 100 + 50}%, rgba(82, 203, 237, 0.15), transparent)`
+          )
+        }}
+        className="absolute inset-0 rounded-3xl pointer-events-none"
+      />
+
       {/* Content Layer with high translateZ */}
       <motion.div 
-        style={{ transform: `translateZ(${depth}px)` }} 
+        style={{ transform: `translateZ(${depth}px)`, transformStyle: 'preserve-3d' }} 
         className="relative z-10"
       >
         {children}
       </motion.div>
 
-      {/* Glossy Overlay */}
-      <div className="absolute inset-0 pointer-events-none rounded-3xl bg-gradient-to-br from-white/10 via-transparent to-black/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-      
       {/* Background depth layer */}
       <div className="absolute inset-0 -z-10 bg-white/[0.02] rounded-3xl" style={{ transform: 'translateZ(-20px)' }} />
     </motion.div>

@@ -5,22 +5,22 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl text-sm font-bold tracking-wide ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 active:scale-95",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl text-sm font-bold tracking-wide ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 active:scale-95 btn-3d",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:brightness-110",
+        default: "btn-3d-primary",
         destructive:
-          "bg-destructive text-destructive-foreground hover:bg-destructive/90",
+          "bg-destructive text-destructive-foreground hover:bg-destructive/90 border-b-destructive/80 shadow-[0_4px_0_rgba(153,27,27,1)] active:shadow-none",
         outline:
-          "border border-white/10 bg-white/5 hover:bg-white/10 text-white",
+          "border border-white/10 bg-white/5 hover:bg-white/10 text-white shadow-[0_4px_0_rgba(255,255,255,0.05)] active:shadow-none",
         secondary:
-          "bg-secondary text-secondary-foreground hover:bg-secondary/80",
-        ghost: "hover:bg-white/5 text-muted-foreground hover:text-white",
-        link: "text-primary underline-offset-4 hover:underline",
+          "btn-3d-accent",
+        ghost: "hover:bg-white/5 text-muted-foreground hover:text-white border-none shadow-none active:scale-95",
+        link: "text-primary underline-offset-4 hover:underline border-none shadow-none",
       },
       size: {
-        default: "h-11 px-6 py-2",
+        default: "h-12 px-6 py-2",
         sm: "h-9 rounded-lg px-3",
         lg: "h-14 rounded-2xl px-10 text-base",
         icon: "h-10 w-10",
