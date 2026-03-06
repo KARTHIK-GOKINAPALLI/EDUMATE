@@ -1,4 +1,3 @@
-
 "use client"
 
 import React from 'react';
@@ -18,7 +17,8 @@ import {
   EyeOff,
   Minimize2,
   Maximize2,
-  Trophy
+  Trophy,
+  Sparkles
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -28,6 +28,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 const NAV_ITEMS = [
   { href: '/', label: 'Nexus', icon: LayoutDashboard },
   { href: '/match', label: 'Collaborate', icon: Users },
+  { href: '/transform', label: 'Transmute', icon: Sparkles },
   { href: '/call', label: 'Connect', icon: Video },
   { href: '/tutoring', label: 'Socratic Tutor', icon: BrainCircuit },
   { href: '/graph', label: 'Knowledge Graph', icon: Network },
