@@ -1,24 +1,29 @@
-
 "use client"
 
-import React, { useState } from 'react';
+import React from 'react';
 import { cn } from '@/lib/utils';
 import { motion, HTMLMotionProps, useMotionValue, useSpring, useTransform } from 'framer-motion';
 
 interface GlassCardProps extends HTMLMotionProps<"div"> {
   children: React.ReactNode;
   className?: string;
+  depth?: number;
 }
 
-export function GlassCard({ children, className, ...props }: GlassCardProps) {
+export function GlassCard({ children, className, depth = 80, ...props }: GlassCardProps) {
   const x = useMotionValue(0);
   const y = useMotionValue(0);
 
-  const mouseXSpring = useSpring(x);
-  const mouseYSpring = useSpring(y);
+  const mouseXSpring = useSpring(x, { stiffness: 150, damping: 20 });
+  const mouseYSpring = useSpring(y, { stiffness: 150, damping: 20 });
 
-  const rotateX = useTransform(mouseYSpring, [-0.5, 0.5], ["10deg", "-10deg"]);
-  const rotateY = useTransform(mouseXSpring, [-0.5, 0.5], ["-10deg", "10deg"]);
+  // Increased tilt for "Everything is 3D" feel
+  const rotateX = useTransform(mouseYSpring, [-0.5, 0.5], ["20deg", "-20deg"]);
+  const rotateY = useTransform(mouseXSpring, [-0.5, 0.5], ["-20deg", "20deg"]);
+  
+  // Dynamic shadow that moves opposite to tilt
+  const shadowX = useTransform(mouseXSpring, [-0.5, 0.5], ["20px", "-20px"]);
+  const shadowY = useTransform(mouseYSpring, [-0.5, 0.5], ["20px", "-20px"]);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -43,20 +48,30 @@ export function GlassCard({ children, className, ...props }: GlassCardProps) {
         rotateX,
         rotateY,
         transformStyle: "preserve-3d",
+        boxShadow: `0 40px 80px -20px rgba(0,0,0,0.6)`,
       }}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
+      whileHover={{ scale: 1.02, transition: { duration: 0.2 } }}
       className={cn(
-        "glass-morphism rounded-2xl overflow-hidden transition-all duration-200",
+        "glass-morphism rounded-3xl overflow-visible transition-all duration-300 relative group",
         className
       )}
       {...props}
     >
-      <div style={{ transform: "translateZ(50px)" }} className="relative z-10">
+      {/* Content Layer with high translateZ */}
+      <motion.div 
+        style={{ transform: `translateZ(${depth}px)` }} 
+        className="relative z-10"
+      >
         {children}
-      </div>
-      {/* Gloss Effect */}
-      <div className="absolute inset-0 pointer-events-none bg-gradient-to-br from-white/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+      </motion.div>
+
+      {/* Glossy Overlay */}
+      <div className="absolute inset-0 pointer-events-none rounded-3xl bg-gradient-to-br from-white/10 via-transparent to-black/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+      
+      {/* Background depth layer */}
+      <div className="absolute inset-0 -z-10 bg-white/[0.02] rounded-3xl" style={{ transform: 'translateZ(-20px)' }} />
     </motion.div>
   );
 }
